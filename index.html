@@ -8,6 +8,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Big Kahuna">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -159,6 +162,32 @@
   .rules { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 16px; color: var(--muted); font-size: 14px; line-height: 1.6; }
   .rules li { margin: 6px 0; }
 
+  /* Champion banner + timestamp */
+  .champ { display: flex; align-items: center; gap: 12px; background: linear-gradient(90deg, rgba(166,236,106,.16), rgba(47,210,122,.08)); border: 1px solid rgba(47,210,122,.45); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 12px; }
+  .champ .surf { font-size: 30px; line-height: 1; }
+  .champ .t { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--sunset2); }
+  .champ .n { font-family: 'Lilita One'; font-size: 22px; color: var(--text); line-height: 1.1; }
+  .champ .p { font-size: 13px; color: var(--muted); }
+  .stamp { font-size: 12px; color: var(--muted); margin: -4px 2px 10px; }
+  .stamp b { color: var(--sunset2); font-weight: 600; }
+
+  /* Chat */
+  #v-chat { display: flex; flex-direction: column; }
+  .chat-list { display: flex; flex-direction: column; gap: 8px; padding-bottom: 76px; }
+  .msg { max-width: 82%; align-self: flex-start; background: var(--card); border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; padding: 8px 12px; }
+  .msg.mine { align-self: flex-end; background: rgba(47,210,122,.14); border-color: rgba(47,210,122,.4); border-radius: 14px 14px 4px 14px; }
+  .msg .who { font-size: 12px; font-weight: 700; color: var(--sunset2); margin-bottom: 2px; }
+  .msg.mine .who { display: none; }
+  .msg .body { font-size: 15px; line-height: 1.35; white-space: pre-wrap; word-wrap: break-word; }
+  .msg .when { font-size: 10px; color: var(--muted); margin-top: 3px; text-align: right; }
+  .msg .del { background: none; border: none; color: var(--muted); font-size: 10px; padding: 0 0 0 6px; text-decoration: underline; }
+  .chat-day { text-align: center; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; margin: 10px 0 2px; }
+  .composer { position: fixed; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 25; background: var(--ocean); border-top: 1px solid var(--line); padding: 8px 12px; }
+  .composer form { max-width: 720px; margin: 0 auto; display: flex; gap: 8px; }
+  .composer input { flex: 1; min-width: 0; background: var(--deep); border: 1px solid var(--line); color: var(--text); border-radius: 999px; padding: 11px 16px; font-size: 16px; }
+  .composer button { border: none; border-radius: 999px; padding: 0 18px; font-weight: 700; background: linear-gradient(90deg, var(--sunset2), var(--sunset)); color: #120a21; }
+  .dotnew { position: absolute; top: 4px; right: calc(50% - 16px); width: 9px; height: 9px; border-radius: 50%; background: var(--sunset); }
+
   #toast { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); opacity: 0;
     background: var(--sand); color: var(--deep); padding: 11px 18px; border-radius: 12px; font-weight: 600; font-size: 14px; transition: .25s; z-index: 50; max-width: 90vw; text-align: center; pointer-events: none; }
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -213,6 +242,7 @@
     <section id="v-slip" class="hidden"></section>
     <section id="v-mine" class="hidden"></section>
     <section id="v-league" class="hidden"></section>
+    <section id="v-chat" class="hidden"></section>
     <section id="v-admin" class="hidden"></section>
   </main>
 
@@ -225,6 +255,8 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>My Bets</button>
     <button data-tab="league">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>League</button>
+    <button data-tab="chat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Chat<span class="dotnew hidden" id="chatDot"></span></button>
     <button data-tab="admin" class="hidden" id="adminTab">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Admin</button>
   </nav>
@@ -322,6 +354,8 @@ async function boot() {
   $('weekLabel').textContent = `Week of ${md(start)} – ${md(end)}`;
 
   const { data: sports } = await sb.from('sports').select('*').eq('active', true).order('sort');
+  await loadChampion();
+  startChat();
   S.sports = sports || [];
   loadSlip();
   await refreshBank();
@@ -344,9 +378,10 @@ document.querySelectorAll('#nav button').forEach(b => b.onclick = () => go(b.dat
 function go(tab) {
   S.tab = tab;
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-  ['board', 'slip', 'mine', 'league', 'admin'].forEach(t => $('v-' + t).classList.toggle('hidden', t !== tab));
+  ['board', 'slip', 'mine', 'league', 'chat', 'admin'].forEach(t => $('v-' + t).classList.toggle('hidden', t !== tab));
+  if (tab === 'chat') { $('chatDot').classList.add('hidden'); try { localStorage.setItem('bk_chat_seen', new Date().toISOString()); } catch {} }
   window.scrollTo(0, 0);
-  ({ board: renderBoard, slip: renderSlip, mine: renderMine, league: renderLeague, admin: renderAdmin })[tab]();
+  ({ board: renderBoard, slip: renderSlip, mine: renderMine, league: renderLeague, chat: renderChat, admin: renderAdmin })[tab]();
 }
 
 /* ---------- board ---------- */
@@ -361,13 +396,17 @@ async function renderBoard() {
     .order('commence_time');
   if (error) { el.innerHTML = `<div class="empty">${esc(error.message)}</div>`; return; }
   S.games = data || [];
+  const { data: ts } = await sb.from('lines').select('updated_at').order('updated_at', { ascending: false }).limit(1);
+  S.linesAt = ts?.[0]?.updated_at || null;
   drawBoard();
 }
 
 function drawBoard() {
   const el = $('v-board');
   const chips = ['ALL', ...S.sports.map(s => s.title)];
-  let html = `<div class="chips">${chips.map(c => `<button class="chip ${S.sportFilter === c ? 'on' : ''}" data-sport="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
+  let html = champBanner();
+  if (S.linesAt) html += `<div class="stamp">Lines updated <b>${esc(fmtAgo(S.linesAt))}</b> · refresh daily at 7am${S.sports.some(s => s.title === 'NFL') ? ', plus Sunday 9am for NFL' : ''}</div>`;
+  html += `<div class="chips">${chips.map(c => `<button class="chip ${S.sportFilter === c ? 'on' : ''}" data-sport="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
   const games = S.games.filter(g => S.sportFilter === 'ALL' || g.sport_title === S.sportFilter);
   if (!games.length) {
     html += `<div class="empty">No games on the board${S.sportFilter !== 'ALL' ? ' for ' + esc(S.sportFilter) : ''} for the rest of this week.<br><span class="small">Lines refresh every morning at 7am.</span></div>`;
@@ -565,7 +604,7 @@ function betCard(b, { showName = false, canCancel = false } = {}) {
     : b.status === 'lost' ? `Lost <strong class="neg">−${money(b.stake)}</strong>`
     : `Refunded <strong>${money(b.stake)}</strong>`;
   return `<div class="bet">
-    <div class="bet-top"><div>${showName ? `<strong>${esc(b.players?.display_name)}</strong> · ` : ''}<span class="muted small">${type} · ${fmtOdds(decToAmerican(Number(b.decimal_odds)))}</span></div>
+    <div class="bet-top"><div>${showName ? `<strong>${nm(b.players?.display_name, b.player_id)}</strong> · ` : ''}<span class="muted small">${type} · ${fmtOdds(decToAmerican(Number(b.decimal_odds)))}</span></div>
       <span class="badge b-${b.status}">${b.status}</span></div>
     ${legs}
     <div class="bet-foot"><span>Risk <strong>${money(b.stake)}</strong></span><span>${result}</span></div>
@@ -618,7 +657,7 @@ async function renderLeague() {
     sb.rpc('season_leaderboard'),
   ]);
   const paidCount = S.standings.filter(r => r.paid).length;
-  let html = `<h2>This Week</h2>
+  let html = champBanner() + `<h2>This Week</h2>
     <div class="pot"><div><b>$${money(paidCount * Number(S.week.buy_in))}</b><span>Pot (${paidCount} paid)</span></div>
     <div><b>$${money(S.week.buy_in)}</b><span>Buy-in</span></div></div>`;
   if (!S.standings.length) html += `<div class="empty">Nobody's paddled out yet this week.</div>`;
@@ -627,7 +666,7 @@ async function renderLeague() {
     S.standings.forEach((r, i) => {
       html += `<tr class="${r.player_id === S.me.id ? 'me' : ''}">
         <td class="rank">${i + 1}</td>
-        <td>${esc(r.display_name)}${r.qualified ? '<span class="q">Q</span>' : ''}${r.paid ? '<span class="paid">$</span>' : ''}</td>
+        <td>${nm(r.display_name, r.player_id)}${r.qualified ? '<span class="q">Q</span>' : ''}${r.paid ? '<span class="paid">$</span>' : ''}</td>
         <td class="${r.profit > 0 ? 'pos' : r.profit < 0 ? 'neg' : ''}">${signed(Number(r.profit))}</td>
         <td>${r.wins}-${r.losses}${r.pushes ? '-' + r.pushes : ''}${r.pending ? ` <span class="muted small">(${r.pending})</span>` : ''}</td>
         <td>${money(r.bankroll)}</td></tr>`;
@@ -642,7 +681,7 @@ async function renderLeague() {
   html += `<h2>Season · Weekly Wins</h2>`;
   const s = (season || []).filter(r => r.weeks_played > 0 || r.weeks_won > 0);
   html += s.length ? `<table class="table"><thead><tr><th></th><th>Player</th><th>Wins</th><th>Weeks</th><th>Profit</th></tr></thead><tbody>
-    ${s.map((r, i) => `<tr class="${r.player_id === S.me.id ? 'me' : ''}"><td class="rank">${i + 1}</td><td>${esc(r.display_name)}${i === 0 && r.weeks_won ? ' 🏆' : ''}</td><td>${r.weeks_won}</td><td>${r.weeks_played}</td>
+    ${s.map((r, i) => `<tr class="${r.player_id === S.me.id ? 'me' : ''}"><td class="rank">${i + 1}</td><td>${nm(r.display_name, r.player_id)}${i === 0 && r.weeks_won ? ' 🏆' : ''}</td><td>${r.weeks_won}</td><td>${r.weeks_played}</td>
       <td class="${r.total_profit > 0 ? 'pos' : r.total_profit < 0 ? 'neg' : ''}">${signed(Number(r.total_profit))}</td></tr>`).join('')}</tbody></table>`
     : `<div class="empty">The first Big Kahuna gets crowned Sunday night.</div>`;
 
@@ -738,6 +777,107 @@ $('v-admin').addEventListener('click', async (e) => {
 
 /* ---------- go ---------- */
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.me) { refreshBank(); if (S.tab !== 'slip') go(S.tab); } });
+/* ---------- champion ---------- */
+async function loadChampion() {
+  const { data } = await sb.from('weeks').select('id, start_date, winner_id, players:winner_id(display_name)')
+    .eq('status', 'settled').not('winner_id', 'is', null).order('start_date', { ascending: false }).limit(1);
+  const w = data?.[0];
+  S.champ = w ? { id: w.winner_id, name: w.players?.display_name, week: w.id, start: w.start_date } : null;
+  if (S.champ) {
+    const { data: st } = await sb.rpc('week_standings', { p_week_id: S.champ.week });
+    const row = (st || []).find(r => r.player_id === S.champ.id);
+    S.champ.profit = row ? Number(row.profit) : null;
+  }
+}
+function champBanner() {
+  if (!S.champ) return '';
+  const d = new Date(S.champ.start + 'T12:00:00');
+  const wk = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return `<div class="champ"><div class="surf">🏄</div><div>
+    <div class="t">Reigning Big Kahuna</div>
+    <div class="n">${esc(S.champ.name)}</div>
+    <div class="p">Won the week of ${esc(wk)}${S.champ.profit != null ? ` at <span class="pos">${signed(S.champ.profit)}</span>` : ''}</div>
+  </div></div>`;
+}
+function nm(name, id) { return esc(name) + (S.champ && id === S.champ.id ? ' 🏄' : ''); }
+function fmtAgo(iso) {
+  const mins = Math.round((Date.now() - new Date(iso)) / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins} min ago`;
+  const hrs = Math.round(mins / 60);
+  if (hrs < 24) return `${hrs} hr${hrs > 1 ? 's' : ''} ago`;
+  return new Date(iso).toLocaleString('en-US', { timeZone: TZ, weekday: 'short', hour: 'numeric', minute: '2-digit' });
+}
+
+/* ---------- chat ---------- */
+S.chat = []; S.chatLoaded = false;
+async function loadChat() {
+  const { data, error } = await sb.from('chat_messages').select('*, players(display_name)')
+    .order('created_at', { ascending: false }).limit(150);
+  if (error) { toast(error.message, true); return; }
+  S.chat = (data || []).reverse(); S.chatLoaded = true;
+}
+function startChat() {
+  loadChat().then(() => {
+    let seen = null; try { seen = localStorage.getItem('bk_chat_seen'); } catch {}
+    const last = S.chat[S.chat.length - 1];
+    if (last && last.player_id !== S.me.id && (!seen || last.created_at > seen)) $('chatDot').classList.remove('hidden');
+  });
+  sb.channel('chat').on('postgres_changes', { event: '*', schema: 'public', table: 'chat_messages' }, async (p) => {
+    if (p.eventType === 'DELETE') S.chat = S.chat.filter(m => m.id !== p.old.id);
+    else if (p.eventType === 'INSERT' && !S.chat.some(m => m.id === p.new.id)) {
+      const pl = S.standings.find(r => r.player_id === p.new.player_id);
+      let name = pl?.display_name;
+      if (!name) { const { data } = await sb.from('players').select('display_name').eq('id', p.new.player_id).maybeSingle(); name = data?.display_name; }
+      S.chat.push({ ...p.new, players: { display_name: name } });
+      if (S.tab !== 'chat' && p.new.player_id !== S.me.id) $('chatDot').classList.remove('hidden');
+    }
+    if (S.tab === 'chat') drawChat(true);
+  }).subscribe();
+}
+async function renderChat() {
+  if (!S.chatLoaded) { $('v-chat').innerHTML = '<h2>Talk Story</h2><div class="empty">Loading…</div>'; await loadChat(); }
+  drawChat(true);
+}
+function drawChat(scroll) {
+  const el = $('v-chat');
+  const draft = $('chatInput')?.value || '';
+  let html = '<h2>Talk Story</h2><div class="chat-list">';
+  if (!S.chat.length) html += `<div class="empty">No trash talk yet. Start it.</div>`;
+  let lastDay = '';
+  for (const m of S.chat) {
+    const day = new Date(m.created_at).toLocaleDateString('en-US', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric' });
+    if (day !== lastDay) { html += `<div class="chat-day">${esc(day)}</div>`; lastDay = day; }
+    const mine = m.player_id === S.me.id;
+    const time = new Date(m.created_at).toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
+    html += `<div class="msg ${mine ? 'mine' : ''}"><div class="who">${nm(m.players?.display_name, m.player_id)}</div>
+      <div class="body">${esc(m.body)}</div>
+      <div class="when">${time}${mine || S.me.is_admin ? `<button class="del" data-del="${m.id}">delete</button>` : ''}</div></div>`;
+  }
+  html += `</div><div class="composer"><form id="chatForm"><input id="chatInput" maxlength="500" placeholder="Talk your talk…" autocomplete="off"><button type="submit">Send</button></form></div>`;
+  el.innerHTML = html;
+  const inp = $('chatInput'); inp.value = draft;
+  if (scroll) window.scrollTo(0, document.body.scrollHeight);
+}
+$('v-chat').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const inp = $('chatInput'); const body = inp.value.trim();
+  if (!body) return;
+  inp.value = '';
+  const { data, error } = await sb.from('chat_messages').insert({ player_id: S.me.id, body }).select('*, players(display_name)').single();
+  if (error) { inp.value = body; return toast(error.message, true); }
+  if (!S.chat.some(m => m.id === data.id)) S.chat.push(data);
+  drawChat(true); $('chatInput').focus();
+});
+$('v-chat').addEventListener('click', async (e) => {
+  const id = e.target.dataset?.del; if (!id || !confirm('Delete this message?')) return;
+  const { error } = await sb.from('chat_messages').delete().eq('id', Number(id));
+  if (error) return toast(error.message, true);
+  S.chat = S.chat.filter(m => m.id !== Number(id)); drawChat(false);
+});
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
 boot();
 </script>
 </body>
