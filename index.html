@@ -293,7 +293,7 @@ function toast(msg, err = false) {
 }
 
 function selLabel(market, outcome, point) {
-  if (market === 'h2h') return `${outcome} ML`;
+  if (market === 'h2h') return outcome === 'Draw' ? 'Draw' : `${outcome} ML`;
   if (market === 'spreads') return `${outcome} ${fmtPoint(point)}`;
   return `${outcome} ${point}`;
 }
@@ -405,7 +405,7 @@ function drawBoard() {
   const el = $('v-board');
   const chips = ['ALL', ...S.sports.map(s => s.title)];
   let html = champBanner();
-  if (S.linesAt) html += `<div class="stamp">Lines updated <b>${esc(fmtAgo(S.linesAt))}</b> · refresh daily at 7am${S.sports.some(s => s.title === 'NFL') ? ', plus Sunday 9am for NFL' : ''}</div>`;
+  if (S.linesAt) html += `<div class="stamp">Lines updated <b>${esc(fmtAgo(S.linesAt))}</b> · new lines every morning at 7am</div>`;
   html += `<div class="chips">${chips.map(c => `<button class="chip ${S.sportFilter === c ? 'on' : ''}" data-sport="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
   const games = S.games.filter(g => S.sportFilter === 'ALL' || g.sport_title === S.sportFilter);
   if (!games.length) {
@@ -423,7 +423,7 @@ function drawBoard() {
     };
     const sa = L('spreads', g.away_team), sh = L('spreads', g.home_team);
     const ov = L('totals', 'Over'), un = L('totals', 'Under');
-    const ma = L('h2h', g.away_team), mh = L('h2h', g.home_team);
+    const ma = L('h2h', g.away_team), mh = L('h2h', g.home_team), dr = L('h2h', 'Draw');
     html += `<div class="game">
       <div class="ghead"><span class="sport-tag">${esc(g.sport_title)}</span><span>${esc(fmtTime(g.commence_time))}</span></div>
       <div class="grid">
@@ -432,6 +432,7 @@ function drawBoard() {
         ${btn(sa, sa ? fmtPoint(sa.point) : '')}${btn(ov, ov ? 'O ' + ov.point : '')}${btn(ma, 'ML')}
         <div class="team"><span class="at">@</span>${esc(g.home_team)}</div>
         ${btn(sh, sh ? fmtPoint(sh.point) : '')}${btn(un, un ? 'U ' + un.point : '')}${btn(mh, 'ML')}
+        ${dr ? `<div class="team muted">Draw</div><div></div><div></div>${btn(dr, 'Draw')}` : ''}
       </div></div>`;
   }
   el.innerHTML = html;
@@ -836,13 +837,13 @@ function startChat() {
   }).subscribe();
 }
 async function renderChat() {
-  if (!S.chatLoaded) { $('v-chat').innerHTML = '<h2>Talk Story</h2><div class="empty">Loading…</div>'; await loadChat(); }
+  if (!S.chatLoaded) { $('v-chat').innerHTML = '<h2>Chat</h2><div class="empty">Loading…</div>'; await loadChat(); }
   drawChat(true);
 }
 function drawChat(scroll) {
   const el = $('v-chat');
   const draft = $('chatInput')?.value || '';
-  let html = '<h2>Talk Story</h2><div class="chat-list">';
+  let html = '<h2>Chat</h2><div class="chat-list">';
   if (!S.chat.length) html += `<div class="empty">No trash talk yet. Start it.</div>`;
   let lastDay = '';
   for (const m of S.chat) {
