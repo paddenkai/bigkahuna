@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Big Kahuna</title>
+<meta name="theme-color" content="#0b1d2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Big Kahuna">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --ocean: #0b1d2e;
+    --deep: #071422;
+    --card: #11283d;
+    --card2: #16324b;
+    --line: #22445f;
+    --sand: #f4e4c1;
+    --text: #eaf2f7;
+    --muted: #8fa9bd;
+    --sunset: #ff7a3d;
+    --sunset2: #ffb347;
+    --reef: #2ec4b6;
+    --win: #3ddc84;
+    --loss: #ff5d6c;
+    --push: #c9b26b;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--deep); color: var(--text); font-family: 'Rubik', system-ui, sans-serif; }
+  body { min-height: 100vh; padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  button { font-family: inherit; cursor: pointer; }
+  input { font-family: inherit; }
+  .hidden { display: none !important; }
+
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: linear-gradient(180deg, var(--ocean) 70%, rgba(11,29,46,.92));
+    padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+    border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .logo { font-family: 'Lilita One', sans-serif; font-size: 26px; letter-spacing: .5px; line-height: 1;
+    background: linear-gradient(90deg, var(--sunset2), var(--sunset)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .logo small { display: block; font-family: 'Rubik'; font-size: 11px; color: var(--muted); -webkit-text-fill-color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 3px; }
+  .bank { text-align: right; }
+  .bank .amt { font-family: 'Lilita One'; font-size: 22px; color: var(--sand); }
+  .bank .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .name-btn { background: none; border: none; color: var(--muted); font-size: 12px; padding: 0; text-decoration: underline dotted; }
+
+  main { max-width: 720px; margin: 0 auto; padding: 14px 16px; }
+  h2 { font-family: 'Lilita One'; font-weight: 400; font-size: 22px; margin: 18px 0 10px; color: var(--sand); }
+  h2:first-child { margin-top: 4px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+
+  /* Chips */
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; scrollbar-width: none; }
+  .chip { flex: 0 0 auto; border: 1px solid var(--line); background: var(--card); color: var(--text); padding: 7px 14px; border-radius: 999px; font-size: 14px; font-weight: 500; }
+  .chip.on { background: var(--sunset); border-color: var(--sunset); color: #1a0d05; }
+
+  /* Game cards */
+  .day { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin: 18px 2px 8px; }
+  .game { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin-bottom: 10px; }
+  .ghead { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .sport-tag { color: var(--reef); font-weight: 600; letter-spacing: 1px; }
+  .grid { display: grid; grid-template-columns: 1fr 74px 74px 64px; gap: 6px; align-items: center; }
+  .grid .colh { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); text-align: center; }
+  .team { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .team .at { color: var(--muted); font-weight: 400; font-size: 12px; margin-right: 4px; }
+  .ln { background: var(--card2); border: 1px solid transparent; color: var(--text); border-radius: 10px; padding: 6px 2px; min-height: 44px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13px; line-height: 1.2; }
+  .ln b { font-weight: 600; font-size: 13px; }
+  .ln span { font-size: 12px; color: var(--sunset2); }
+  .ln.on { background: var(--sunset); color: #1a0d05; }
+  .ln.on span { color: #1a0d05; }
+  .ln:disabled { opacity: .3; cursor: default; }
+
+  /* Bet cards */
+  .bet { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin-bottom: 10px; }
+  .bet-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+  .badge { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 3px 8px; border-radius: 6px; }
+  .b-pending { background: #1f3d58; color: var(--muted); }
+  .b-won { background: rgba(61,220,132,.15); color: var(--win); }
+  .b-lost { background: rgba(255,93,108,.15); color: var(--loss); }
+  .b-push, .b-void { background: rgba(201,178,107,.15); color: var(--push); }
+  .leg { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px dashed var(--line); font-size: 14px; }
+  .leg:first-of-type { border-top: none; }
+  .leg .sel { font-weight: 600; }
+  .leg .gm { font-size: 12px; color: var(--muted); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; background: var(--line); vertical-align: middle; }
+  .dot.won { background: var(--win); } .dot.lost { background: var(--loss); } .dot.push, .dot.void { background: var(--push); }
+  .bet-foot { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .bet-foot strong { color: var(--text); }
+
+  /* Slip */
+  .seg { display: flex; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 4px; margin-bottom: 12px; }
+  .seg button { flex: 1; border: none; background: none; color: var(--muted); padding: 9px; border-radius: 9px; font-weight: 600; font-size: 14px; }
+  .seg button.on { background: var(--card2); color: var(--text); }
+  .slip-item { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin-bottom: 10px; }
+  .slip-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .x { background: none; border: none; color: var(--muted); font-size: 20px; line-height: 1; padding: 0 2px; }
+  .stake-row { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  .stake { flex: 1 1 110px; background: var(--deep); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: 16px; min-width: 0; }
+  .quick { background: var(--card2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+  .towin { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .towin strong { color: var(--win); }
+  .btn { width: 100%; border: none; border-radius: 12px; padding: 15px; font-size: 16px; font-weight: 700; background: linear-gradient(90deg, var(--sunset2), var(--sunset)); color: #1a0d05; }
+  .btn:disabled { opacity: .45; }
+  .btn.ghost { background: var(--card2); color: var(--text); border: 1px solid var(--line); }
+  .btn.sm { width: auto; padding: 8px 12px; font-size: 13px; border-radius: 9px; }
+  .warn { background: rgba(255,93,108,.12); color: var(--loss); border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-bottom: 10px; }
+
+  /* Tables */
+  .table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); }
+  .table th { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); font-weight: 500; text-align: right; padding: 10px 8px; background: var(--card2); }
+  .table td { padding: 11px 8px; text-align: right; border-top: 1px solid var(--line); font-size: 14px; }
+  .table th:nth-child(-n+2), .table td:nth-child(-n+2) { text-align: left; }
+  .table td.rank { width: 28px; font-family: 'Lilita One'; color: var(--muted); }
+  .table tr.me td { background: rgba(255,122,61,.08); }
+  .pos { color: var(--win); } .neg { color: var(--loss); }
+  .q { font-size: 10px; padding: 2px 6px; border-radius: 5px; background: rgba(46,196,182,.15); color: var(--reef); font-weight: 700; margin-left: 4px; }
+  .paid { font-size: 10px; color: var(--sunset2); margin-left: 4px; }
+  .pot { display: flex; gap: 10px; margin-bottom: 12px; }
+  .pot div { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
+  .pot b { display: block; font-family: 'Lilita One'; font-size: 24px; color: var(--sand); font-weight: 400; }
+  .pot span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  /* Admin rows */
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-size: 14px; }
+  .toggle { border: 1px solid var(--line); background: var(--card2); color: var(--muted); border-radius: 8px; padding: 7px 12px; font-size: 13px; font-weight: 600; }
+  .toggle.on { background: rgba(61,220,132,.15); color: var(--win); border-color: transparent; }
+
+  /* Tabs */
+  nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; background: var(--ocean); border-top: 1px solid var(--line);
+    display: flex; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
+  nav button { flex: 1; background: none; border: none; color: var(--muted); padding: 8px 2px; font-size: 11px; font-weight: 600; letter-spacing: .3px; display: flex; flex-direction: column; align-items: center; gap: 3px; position: relative; }
+  nav button svg { width: 22px; height: 22px; }
+  nav button.on { color: var(--sunset); }
+  .count { position: absolute; top: 2px; right: calc(50% - 22px); background: var(--sunset); color: #1a0d05; font-size: 10px; font-weight: 700; border-radius: 999px; min-width: 17px; height: 17px; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+
+  /* Auth */
+  .auth { max-width: 380px; margin: 12vh auto 0; padding: 0 20px; text-align: center; }
+  .auth .logo { font-size: 46px; margin-bottom: 6px; }
+  .auth p { color: var(--muted); line-height: 1.5; }
+  .auth input { width: 100%; background: var(--card); border: 1px solid var(--line); color: var(--text); border-radius: 12px; padding: 14px; font-size: 16px; margin-bottom: 10px; }
+  .wave { font-size: 40px; margin: 24px 0 8px; }
+
+  .empty { text-align: center; color: var(--muted); padding: 40px 12px; background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius); }
+  .rules { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 16px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+  .rules li { margin: 6px 0; }
+
+  #toast { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); opacity: 0;
+    background: var(--sand); color: var(--deep); padding: 11px 18px; border-radius: 12px; font-weight: 600; font-size: 14px; transition: .25s; z-index: 50; max-width: 90vw; text-align: center; pointer-events: none; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.err { background: var(--loss); color: #fff; }
+
+  @media (max-width: 400px) {
+    .grid { grid-template-columns: 1fr 64px 64px 56px; gap: 5px; }
+    .team { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<section id="authView" class="auth hidden">
+  <div class="logo">BIG KAHUNA</div>
+  <p>Fake money. Real bragging rights.<br>Locals only.</p>
+  <div id="authForm">
+    <input id="authName" placeholder="Your name (first time only)" autocomplete="name">
+    <input id="authEmail" type="email" placeholder="Email" autocomplete="email">
+    <button class="btn" id="authBtn">Send me a login link</button>
+  </div>
+  <div id="authSent" class="hidden">
+    <div class="wave">🌊</div>
+    <p>Check your email for the login link.<br>Open it on this device.</p>
+  </div>
+</section>
+
+<!-- WAITING FOR APPROVAL -->
+<section id="waitView" class="auth hidden">
+  <div class="logo">BIG KAHUNA</div>
+  <div class="wave">🏄</div>
+  <p>You're in the lineup, <strong id="waitName"></strong>.<br>Kai needs to approve you before you can bet.</p>
+  <button class="btn ghost" id="waitRefresh" style="margin-top:12px">Check again</button>
+  <button class="btn ghost" id="signOut1" style="margin-top:10px">Sign out</button>
+</section>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <header>
+    <div>
+      <div class="logo">BIG KAHUNA<small id="weekLabel"></small></div>
+    </div>
+    <div class="bank">
+      <div class="amt" id="bankAmt">—</div>
+      <div class="lbl">Bucks · <button class="name-btn" id="nameBtn"></button></div>
+    </div>
+  </header>
+
+  <main>
+    <section id="v-board"></section>
+    <section id="v-slip" class="hidden"></section>
+    <section id="v-mine" class="hidden"></section>
+    <section id="v-league" class="hidden"></section>
+    <section id="v-admin" class="hidden"></section>
+  </main>
+
+  <nav id="nav">
+    <button data-tab="board" class="on">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 4v16"/></svg>Board</button>
+    <button data-tab="slip">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Slip<span class="count hidden" id="slipCount">0</span></button>
+    <button data-tab="mine">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>My Bets</button>
+    <button data-tab="league">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>League</button>
+    <button data-tab="admin" class="hidden" id="adminTab">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Admin</button>
+  </nav>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const SUPABASE_URL = 'https://ddlrixfjbsocoxhnoire.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Q-pL_gr_Lp5gJ2090Nk8TQ_8to3ZqMN';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const TZ = 'America/Los_Angeles';
+
+const S = {
+  session: null, me: null, week: null, sports: [], games: [], sportFilter: 'ALL',
+  standings: [], slip: [], slipMode: 'straight', stakes: {}, parlayStake: '', tab: 'board', placing: false,
+};
+
+/* ---------- helpers ---------- */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const money = (n) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const signed = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + money(Math.abs(n));
+const fmtOdds = (p) => (p > 0 ? '+' + p : String(p).replace('-', '−'));
+const fmtPoint = (p) => p == null ? '' : (p > 0 ? '+' + p : String(p).replace('-', '−'));
+const toDec = (p) => p > 0 ? 1 + p / 100 : 1 + 100 / Math.abs(p);
+const decToAmerican = (d) => d >= 2 ? Math.round((d - 1) * 100) : -Math.round(100 / (d - 1));
+const fmtTime = (iso) => new Date(iso).toLocaleString('en-US', { timeZone: TZ, weekday: 'short', hour: 'numeric', minute: '2-digit' });
+const fmtDay = (iso) => new Date(iso).toLocaleDateString('en-US', { timeZone: TZ, weekday: 'long', month: 'short', day: 'numeric' });
+
+function toast(msg, err = false) {
+  const t = $('toast'); t.textContent = msg; t.className = 'show' + (err ? ' err' : '');
+  clearTimeout(t._h); t._h = setTimeout(() => t.className = '', 3200);
+}
+
+function selLabel(market, outcome, point) {
+  if (market === 'h2h') return `${outcome} ML`;
+  if (market === 'spreads') return `${outcome} ${fmtPoint(point)}`;
+  return `${outcome} ${point}`;
+}
+
+/* ---------- auth ---------- */
+$('authBtn').onclick = async () => {
+  const email = $('authEmail').value.trim();
+  const name = $('authName').value.trim();
+  if (!email) return toast('Enter your email', true);
+  $('authBtn').disabled = true;
+  const { error } = await sb.auth.signInWithOtp({
+    email,
+    options: { emailRedirectTo: location.origin + location.pathname, data: name ? { display_name: name } : {} },
+  });
+  $('authBtn').disabled = false;
+  if (error) return toast(error.message, true);
+  $('authForm').classList.add('hidden'); $('authSent').classList.remove('hidden');
+};
+const signOut = async () => { await sb.auth.signOut(); location.reload(); };
+$('signOut1').onclick = signOut;
+$('waitRefresh').onclick = () => boot();
+
+$('nameBtn').onclick = async () => {
+  const name = prompt('Display name', S.me.display_name);
+  if (!name || !name.trim() || name.trim() === S.me.display_name) {
+    if (name === null) return;
+    if (confirm('Sign out?')) signOut();
+    return;
+  }
+  const { error } = await sb.from('players').update({ display_name: name.trim().slice(0, 30) }).eq('id', S.me.id);
+  if (error) return toast(error.message, true);
+  S.me.display_name = name.trim().slice(0, 30); $('nameBtn').textContent = S.me.display_name; toast('Name updated');
+};
+
+function show(view) {
+  ['authView', 'waitView', 'app'].forEach(v => $(v).classList.toggle('hidden', v !== view));
+}
+
+async function boot() {
+  const { data: { session } } = await sb.auth.getSession();
+  S.session = session;
+  if (!session) return show('authView');
+
+  const { data: me } = await sb.from('players').select('*').eq('id', session.user.id).maybeSingle();
+  if (!me || !me.approved) {
+    $('waitName').textContent = me?.display_name || session.user.email;
+    return show('waitView');
+  }
+  S.me = me;
+  $('nameBtn').textContent = me.display_name;
+  $('adminTab').classList.toggle('hidden', !me.is_admin);
+  show('app');
+
+  const { data: week } = await sb.rpc('current_week');
+  S.week = week;
+  const start = new Date(week.starts_at), end = new Date(new Date(week.ends_at) - 1);
+  const md = (d) => d.toLocaleDateString('en-US', { timeZone: TZ, month: 'short', day: 'numeric' });
+  $('weekLabel').textContent = `Week of ${md(start)} – ${md(end)}`;
+
+  const { data: sports } = await sb.from('sports').select('*').eq('active', true).order('sort');
+  S.sports = sports || [];
+  loadSlip();
+  await refreshBank();
+  go(S.tab);
+}
+
+sb.auth.onAuthStateChange((evt) => { if (evt === 'SIGNED_IN' && !S.me) boot(); });
+
+/* ---------- bankroll ---------- */
+async function refreshBank() {
+  const { data } = await sb.rpc('week_standings');
+  S.standings = data || [];
+  const mine = S.standings.find(r => r.player_id === S.me.id);
+  S.bankroll = mine ? Number(mine.bankroll) : Number(S.week.starting_bankroll);
+  $('bankAmt').textContent = money(S.bankroll);
+}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => go(b.dataset.tab));
+function go(tab) {
+  S.tab = tab;
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  ['board', 'slip', 'mine', 'league', 'admin'].forEach(t => $('v-' + t).classList.toggle('hidden', t !== tab));
+  window.scrollTo(0, 0);
+  ({ board: renderBoard, slip: renderSlip, mine: renderMine, league: renderLeague, admin: renderAdmin })[tab]();
+}
+
+/* ---------- board ---------- */
+async function renderBoard() {
+  const el = $('v-board');
+  if (!S.games.length) el.innerHTML = '<div class="empty">Loading lines…</div>';
+  const { data, error } = await sb.from('games')
+    .select('*, lines(*)')
+    .eq('status', 'scheduled')
+    .gt('commence_time', new Date().toISOString())
+    .lt('commence_time', S.week.ends_at)
+    .order('commence_time');
+  if (error) { el.innerHTML = `<div class="empty">${esc(error.message)}</div>`; return; }
+  S.games = data || [];
+  drawBoard();
+}
+
+function drawBoard() {
+  const el = $('v-board');
+  const chips = ['ALL', ...S.sports.map(s => s.title)];
+  let html = `<div class="chips">${chips.map(c => `<button class="chip ${S.sportFilter === c ? 'on' : ''}" data-sport="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
+  const games = S.games.filter(g => S.sportFilter === 'ALL' || g.sport_title === S.sportFilter);
+  if (!games.length) {
+    html += `<div class="empty">No games on the board${S.sportFilter !== 'ALL' ? ' for ' + esc(S.sportFilter) : ''} for the rest of this week.<br><span class="small">Lines refresh every morning at 7am.</span></div>`;
+  }
+  let lastDay = '';
+  for (const g of games) {
+    const day = fmtDay(g.commence_time);
+    if (day !== lastDay) { html += `<div class="day">${esc(day)}</div>`; lastDay = day; }
+    const L = (m, o) => g.lines.find(l => l.market === m && l.outcome === o);
+    const btn = (line, top, bottom) => {
+      if (!line) return `<button class="ln" disabled><b>—</b></button>`;
+      const on = S.slip.some(s => s.line_id === line.id);
+      return `<button class="ln ${on ? 'on' : ''}" data-line="${line.id}" data-game="${esc(g.id)}"><b>${top}</b><span>${fmtOdds(line.price)}</span></button>`;
+    };
+    const sa = L('spreads', g.away_team), sh = L('spreads', g.home_team);
+    const ov = L('totals', 'Over'), un = L('totals', 'Under');
+    const ma = L('h2h', g.away_team), mh = L('h2h', g.home_team);
+    html += `<div class="game">
+      <div class="ghead"><span class="sport-tag">${esc(g.sport_title)}</span><span>${esc(fmtTime(g.commence_time))}</span></div>
+      <div class="grid">
+        <div></div><div class="colh">Spread</div><div class="colh">Total</div><div class="colh">Money</div>
+        <div class="team">${esc(g.away_team)}</div>
+        ${btn(sa, sa ? fmtPoint(sa.point) : '')}${btn(ov, ov ? 'O ' + ov.point : '')}${btn(ma, 'ML')}
+        <div class="team"><span class="at">@</span>${esc(g.home_team)}</div>
+        ${btn(sh, sh ? fmtPoint(sh.point) : '')}${btn(un, un ? 'U ' + un.point : '')}${btn(mh, 'ML')}
+      </div></div>`;
+  }
+  el.innerHTML = html;
+}
+
+$('v-board').addEventListener('click', (e) => {
+  const chip = e.target.closest('[data-sport]');
+  if (chip) { S.sportFilter = chip.dataset.sport; return drawBoard(); }
+  const b = e.target.closest('[data-line]');
+  if (!b) return;
+  const lineId = Number(b.dataset.line);
+  const idx = S.slip.findIndex(s => s.line_id === lineId);
+  if (idx >= 0) S.slip.splice(idx, 1);
+  else {
+    const g = S.games.find(x => x.id === b.dataset.game);
+    const l = g.lines.find(x => x.id === lineId);
+    if (S.slip.length >= 10) return toast('Max 10 picks on a slip', true);
+    S.slip.push({
+      line_id: l.id, game_id: g.id, market: l.market, outcome: l.outcome, point: l.point, price: l.price,
+      label: selLabel(l.market, l.outcome, l.point), game: `${g.away_team} @ ${g.home_team}`, commence: g.commence_time,
+    });
+  }
+  saveSlip(); drawBoard();
+});
+
+/* ---------- slip ---------- */
+function saveSlip() {
+  try { localStorage.setItem('bk_slip', JSON.stringify(S.slip)); } catch {}
+  const c = $('slipCount'); c.textContent = S.slip.length; c.classList.toggle('hidden', !S.slip.length);
+}
+function loadSlip() {
+  try {
+    const raw = JSON.parse(localStorage.getItem('bk_slip') || '[]');
+    S.slip = raw.filter(s => new Date(s.commence) > new Date());
+  } catch { S.slip = []; }
+  saveSlip();
+}
+
+function renderSlip() {
+  const el = $('v-slip');
+  S.slip = S.slip.filter(s => new Date(s.commence) > new Date()); saveSlip();
+  if (!S.slip.length) {
+    el.innerHTML = `<h2>Bet Slip</h2><div class="empty">Your slip is empty.<br><span class="small">Tap any line on the Board to add it.</span></div>`;
+    return;
+  }
+  if (S.slip.length === 1) S.slipMode = 'straight';
+  const parlay = S.slipMode === 'parlay';
+  const sameGame = parlay && new Set(S.slip.map(s => s.game_id)).size !== S.slip.length;
+
+  let html = `<h2>Bet Slip</h2>`;
+  if (S.slip.length > 1) {
+    html += `<div class="seg"><button data-mode="straight" class="${!parlay ? 'on' : ''}">Straight bets (${S.slip.length})</button><button data-mode="parlay" class="${parlay ? 'on' : ''}">Parlay</button></div>`;
+  }
+  if (sameGame) html += `<div class="warn">Parlays can only have one pick per game. Remove the extra pick from the same game.</div>`;
+
+  for (const s of S.slip) {
+    const stake = S.stakes[s.line_id] ?? '';
+    const win = stake ? Number(stake) * (toDec(s.price) - 1) : 0;
+    html += `<div class="slip-item">
+      <div class="slip-row">
+        <div><div class="sel" style="font-weight:600">${esc(s.label)} <span style="color:var(--sunset2)">${fmtOdds(s.price)}</span></div>
+        <div class="small muted">${esc(s.game)} · ${esc(fmtTime(s.commence))}</div></div>
+        <button class="x" data-remove="${s.line_id}" aria-label="Remove">×</button>
+      </div>
+      ${!parlay ? `
+      <div class="stake-row">
+        <input class="stake" inputmode="decimal" placeholder="Stake" data-stake="${s.line_id}" value="${esc(stake)}">
+        <button class="quick" data-quick="${s.line_id}" data-amt="25">25</button>
+        <button class="quick" data-quick="${s.line_id}" data-amt="50">50</button>
+        <button class="quick" data-quick="${s.line_id}" data-amt="100">100</button>
+      </div>
+      <div class="towin" data-towin="${s.line_id}">To win <strong>${money(win)}</strong></div>` : ''}
+    </div>`;
+  }
+
+  if (parlay) {
+    const dec = S.slip.reduce((a, s) => a * toDec(s.price), 1);
+    const win = S.parlayStake ? Number(S.parlayStake) * (dec - 1) : 0;
+    html += `<div class="slip-item">
+      <div class="slip-row"><div style="font-weight:600">${S.slip.length}-leg parlay</div><div style="color:var(--sunset2);font-weight:700">${fmtOdds(decToAmerican(dec))}</div></div>
+      <div class="stake-row">
+        <input class="stake" inputmode="decimal" placeholder="Stake" id="parlayStake" value="${esc(S.parlayStake)}">
+        <button class="quick" data-pquick="25">25</button><button class="quick" data-pquick="50">50</button><button class="quick" data-pquick="100">100</button>
+      </div>
+      <div class="towin" id="parlayWin">To win <strong>${money(win)}</strong></div>
+    </div>`;
+  }
+
+  const total = parlay ? Number(S.parlayStake || 0) : S.slip.reduce((a, s) => a + Number(S.stakes[s.line_id] || 0), 0);
+  html += `<p class="small muted" id="slipTotal">Total wager: <strong style="color:var(--text)">${money(total)}</strong> of ${money(S.bankroll)} available</p>
+    <button class="btn" id="placeBtn" ${sameGame || S.placing ? 'disabled' : ''}>${S.placing ? 'Placing…' : 'Place bet' + (!parlay && S.slip.length > 1 ? 's' : '')}</button>
+    <button class="btn ghost" id="clearSlip" style="margin-top:10px">Clear slip</button>`;
+  el.innerHTML = html;
+}
+
+$('v-slip').addEventListener('click', async (e) => {
+  const t = e.target;
+  if (t.dataset.mode) { S.slipMode = t.dataset.mode; return renderSlip(); }
+  if (t.dataset.remove) { S.slip = S.slip.filter(s => s.line_id !== Number(t.dataset.remove)); saveSlip(); return renderSlip(); }
+  if (t.dataset.quick) { S.stakes[t.dataset.quick] = t.dataset.amt; return renderSlip(); }
+  if (t.dataset.pquick) { S.parlayStake = t.dataset.pquick; return renderSlip(); }
+  if (t.id === 'clearSlip') { S.slip = []; S.stakes = {}; S.parlayStake = ''; saveSlip(); return renderSlip(); }
+  if (t.id === 'placeBtn') return placeBets();
+});
+
+$('v-slip').addEventListener('input', (e) => {
+  const t = e.target;
+  const clean = t.value.replace(/[^0-9.]/g, '');
+  if (t.dataset.stake) {
+    S.stakes[t.dataset.stake] = clean;
+    const s = S.slip.find(x => x.line_id === Number(t.dataset.stake));
+    const w = document.querySelector(`[data-towin="${t.dataset.stake}"] strong`);
+    if (w) w.textContent = money(Number(clean || 0) * (toDec(s.price) - 1));
+  }
+  if (t.id === 'parlayStake') {
+    S.parlayStake = clean;
+    const dec = S.slip.reduce((a, s) => a * toDec(s.price), 1);
+    $('parlayWin').querySelector('strong').textContent = money(Number(clean || 0) * (dec - 1));
+  }
+  const total = S.slipMode === 'parlay' ? Number(S.parlayStake || 0) : S.slip.reduce((a, s) => a + Number(S.stakes[s.line_id] || 0), 0);
+  $('slipTotal').querySelector('strong').textContent = money(total);
+});
+
+const legPayload = (s) => ({ line_id: s.line_id, price: s.price, ...(s.point != null ? { point: s.point } : {}) });
+
+async function placeBets() {
+  const parlay = S.slipMode === 'parlay' && S.slip.length > 1;
+  const jobs = parlay
+    ? [{ stake: Number(S.parlayStake), legs: S.slip.map(legPayload), ids: S.slip.map(s => s.line_id) }]
+    : S.slip.filter(s => Number(S.stakes[s.line_id]) > 0).map(s => ({ stake: Number(S.stakes[s.line_id]), legs: [legPayload(s)], ids: [s.line_id] }));
+  if (!jobs.length || jobs.some(j => !(j.stake > 0))) return toast('Enter a stake', true);
+
+  S.placing = true; renderSlip();
+  let placed = 0, firstErr = null;
+  for (const j of jobs) {
+    const { error } = await sb.rpc('place_bet', { p_stake: j.stake, p_legs: j.legs });
+    if (error) { firstErr = firstErr || error.message; continue; }
+    placed++;
+    S.slip = S.slip.filter(s => !j.ids.includes(s.line_id));
+    j.ids.forEach(id => delete S.stakes[id]);
+  }
+  if (parlay && placed) S.parlayStake = '';
+  S.placing = false; saveSlip();
+  await refreshBank();
+  if (firstErr) {
+    toast(firstErr, true);
+    if (/line moved|no longer available/i.test(firstErr)) { S.games = []; await renderBoard(); refreshSlipPrices(); }
+  } else toast(placed > 1 ? `${placed} bets placed 🤙` : 'Bet placed 🤙');
+  renderSlip();
+}
+
+function refreshSlipPrices() {
+  for (const s of S.slip) {
+    const g = S.games.find(x => x.id === s.game_id);
+    const l = g?.lines.find(x => x.id === s.line_id);
+    if (l) { s.price = l.price; s.point = l.point; s.label = selLabel(l.market, l.outcome, l.point); }
+  }
+  saveSlip();
+}
+
+/* ---------- bets ---------- */
+function betCard(b, { showName = false, canCancel = false } = {}) {
+  const legs = (b.bet_legs || []).map(l => `
+    <div class="leg"><div><span class="dot ${l.result}"></span><span class="sel">${esc(selLabel(l.market, l.selection, l.point))}</span>
+      <div class="gm">${esc(l.games ? `${l.games.away_team} @ ${l.games.home_team}` : '')}${l.games?.status === 'final' ? ` · ${l.games.away_score}-${l.games.home_score}` : ''}</div></div>
+      <div class="muted small">${fmtOdds(l.price)}</div></div>`).join('');
+  const type = b.bet_legs?.length > 1 ? `${b.bet_legs.length}-leg parlay` : 'Straight';
+  const result = b.status === 'pending' ? `To win <strong>${money(b.potential_payout - b.stake)}</strong>`
+    : b.status === 'won' ? `Won <strong class="pos">+${money(b.payout - b.stake)}</strong>`
+    : b.status === 'lost' ? `Lost <strong class="neg">−${money(b.stake)}</strong>`
+    : `Refunded <strong>${money(b.stake)}</strong>`;
+  return `<div class="bet">
+    <div class="bet-top"><div>${showName ? `<strong>${esc(b.players?.display_name)}</strong> · ` : ''}<span class="muted small">${type} · ${fmtOdds(decToAmerican(Number(b.decimal_odds)))}</span></div>
+      <span class="badge b-${b.status}">${b.status}</span></div>
+    ${legs}
+    <div class="bet-foot"><span>Risk <strong>${money(b.stake)}</strong></span><span>${result}</span></div>
+    ${canCancel ? `<button class="btn ghost sm" style="margin-top:10px" data-cancel="${b.id}">Cancel bet</button>` : ''}
+  </div>`;
+}
+
+const BET_SELECT = '*, players(display_name), bet_legs(*, games(away_team, home_team, status, home_score, away_score))';
+
+async function renderMine() {
+  const el = $('v-mine');
+  el.innerHTML = '<h2>My Bets</h2><div class="empty">Loading…</div>';
+  const { data, error } = await sb.from('bets').select(BET_SELECT)
+    .eq('player_id', S.me.id).eq('week_id', S.week.id).order('placed_at', { ascending: false });
+  if (error) { el.innerHTML = `<h2>My Bets</h2><div class="empty">${esc(error.message)}</div>`; return; }
+  const mine = S.standings.find(r => r.player_id === S.me.id);
+  const now = new Date();
+  let html = `<h2>My Bets</h2>`;
+  if (mine) {
+    html += `<div class="pot">
+      <div><b class="${mine.profit >= 0 ? 'pos' : 'neg'}">${signed(Number(mine.profit))}</b><span>Profit</span></div>
+      <div><b>${mine.wins}-${mine.losses}${mine.pushes ? '-' + mine.pushes : ''}</b><span>Record</span></div>
+      <div><b>${mine.bet_count}/${S.week.min_bets}</b><span>${mine.qualified ? 'Qualified ✓' : 'Bets to qualify'}</span></div>
+    </div>`;
+    if (!mine.qualified) html += `<p class="small muted">To qualify this week: ${S.week.min_bets} bets and ${money(S.week.min_wagered)} wagered (you're at ${money(mine.wagered)}).</p>`;
+  }
+  if (!data.length) html += `<div class="empty">No bets yet this week.</div>`;
+  const pending = data.filter(b => b.status === 'pending'), settled = data.filter(b => b.status !== 'pending');
+  if (pending.length) html += `<div class="day">Open</div>` + pending.map(b => betCard(b, { canCancel: new Date(b.first_start) > now })).join('');
+  if (settled.length) html += `<div class="day">Settled</div>` + settled.map(b => betCard(b)).join('');
+  el.innerHTML = html;
+}
+
+$('v-mine').addEventListener('click', async (e) => {
+  const id = e.target.dataset.cancel;
+  if (!id || !confirm('Cancel this bet? Your stake comes back.')) return;
+  const { error } = await sb.rpc('cancel_bet', { p_bet_id: Number(id) });
+  if (error) return toast(error.message, true);
+  toast('Bet cancelled'); await refreshBank(); renderMine();
+});
+
+/* ---------- league ---------- */
+async function renderLeague() {
+  const el = $('v-league');
+  el.innerHTML = '<h2>This Week</h2><div class="empty">Loading…</div>';
+  await refreshBank();
+  const [{ data: feed }, { data: season }] = await Promise.all([
+    sb.from('bets').select(BET_SELECT).eq('week_id', S.week.id).neq('player_id', S.me.id)
+      .lte('first_start', new Date().toISOString()).order('first_start', { ascending: false }).limit(30),
+    sb.rpc('season_leaderboard'),
+  ]);
+  const paidCount = S.standings.filter(r => r.paid).length;
+  let html = `<h2>This Week</h2>
+    <div class="pot"><div><b>$${money(paidCount * Number(S.week.buy_in))}</b><span>Pot (${paidCount} paid)</span></div>
+    <div><b>$${money(S.week.buy_in)}</b><span>Buy-in</span></div></div>`;
+  if (!S.standings.length) html += `<div class="empty">Nobody's paddled out yet this week.</div>`;
+  else {
+    html += `<table class="table"><thead><tr><th></th><th>Player</th><th>Profit</th><th>Record</th><th>Bank</th></tr></thead><tbody>`;
+    S.standings.forEach((r, i) => {
+      html += `<tr class="${r.player_id === S.me.id ? 'me' : ''}">
+        <td class="rank">${i + 1}</td>
+        <td>${esc(r.display_name)}${r.qualified ? '<span class="q">Q</span>' : ''}${r.paid ? '<span class="paid">$</span>' : ''}</td>
+        <td class="${r.profit > 0 ? 'pos' : r.profit < 0 ? 'neg' : ''}">${signed(Number(r.profit))}</td>
+        <td>${r.wins}-${r.losses}${r.pushes ? '-' + r.pushes : ''}${r.pending ? ` <span class="muted small">(${r.pending})</span>` : ''}</td>
+        <td>${money(r.bankroll)}</td></tr>`;
+    });
+    html += `</tbody></table><p class="small muted">Q = qualified (${S.week.min_bets} bets, ${money(S.week.min_wagered)} wagered) · $ = paid · (n) = open bets</p>`;
+  }
+
+  html += `<h2>Action Feed</h2>`;
+  html += feed?.length ? feed.map(b => betCard(b, { showName: true })).join('')
+    : `<div class="empty">Other players' picks show up here once their games start.</div>`;
+
+  html += `<h2>Season · Weekly Wins</h2>`;
+  const s = (season || []).filter(r => r.weeks_played > 0 || r.weeks_won > 0);
+  html += s.length ? `<table class="table"><thead><tr><th></th><th>Player</th><th>Wins</th><th>Weeks</th><th>Profit</th></tr></thead><tbody>
+    ${s.map((r, i) => `<tr class="${r.player_id === S.me.id ? 'me' : ''}"><td class="rank">${i + 1}</td><td>${esc(r.display_name)}${i === 0 && r.weeks_won ? ' 🏆' : ''}</td><td>${r.weeks_won}</td><td>${r.weeks_played}</td>
+      <td class="${r.total_profit > 0 ? 'pos' : r.total_profit < 0 ? 'neg' : ''}">${signed(Number(r.total_profit))}</td></tr>`).join('')}</tbody></table>`
+    : `<div class="empty">The first Big Kahuna gets crowned Sunday night.</div>`;
+
+  html += `<h2>House Rules</h2><ul class="rules">
+    <li>Weeks run Monday–Sunday. Everyone starts with ${money(S.week.starting_bankroll)} bucks; it resets every Monday.</li>
+    <li>Buy-in is $${money(S.week.buy_in)} a week, paid to Kai.</li>
+    <li>Bet as much as you want on anything on the board: spreads, totals, moneylines, parlays.</li>
+    <li>To qualify: ${S.week.min_bets}+ bets and ${money(S.week.min_wagered)}+ wagered.</li>
+    <li>Most profit among qualified players takes the pot. Tiebreak: better ROI.</li>
+    <li>Your picks stay hidden until your game starts. You can cancel any time before kickoff.</li>
+    <li>Every game in a bet must start before Sunday night ends.</li>
+  </ul>`;
+  el.innerHTML = html;
+}
+
+/* ---------- admin ---------- */
+async function renderAdmin() {
+  const el = $('v-admin');
+  if (!S.me.is_admin) return;
+  el.innerHTML = '<h2>Admin</h2><div class="empty">Loading…</div>';
+  const sixHoursAgo = new Date(Date.now() - 6 * 3600e3).toISOString();
+  const weekAgo = new Date(Date.now() - 7 * 86400e3).toISOString();
+  const [{ data: players }, { data: usage }, { data: stuck }] = await Promise.all([
+    sb.from('players').select('*').order('created_at'),
+    sb.from('api_usage').select('*').order('called_at', { ascending: false }).limit(1),
+    sb.from('games').select('*').eq('status', 'scheduled').lt('commence_time', sixHoursAgo).gt('commence_time', weekAgo).order('commence_time'),
+  ]);
+  await refreshBank();
+  const paidMap = Object.fromEntries(S.standings.map(r => [r.player_id, r.paid]));
+  const pending = (players || []).filter(p => !p.approved);
+  const approved = (players || []).filter(p => p.approved);
+  const u = usage?.[0];
+
+  let html = `<h2>Waiting for Approval</h2>`;
+  html += pending.length ? pending.map(p => `<div class="row"><span>${esc(p.display_name)}</span>
+      <button class="toggle" data-approve="${p.id}">Approve</button></div>`).join('')
+    : `<p class="small muted">Nobody waiting. Send coworkers the site link and they'll show up here after signing in.</p>`;
+
+  html += `<h2>Buy-ins · This Week</h2>`;
+  html += approved.map(p => `<div class="row"><span>${esc(p.display_name)}${p.is_admin ? ' <span class="muted small">(admin)</span>' : ''}</span>
+      <button class="toggle ${paidMap[p.id] ? 'on' : ''}" data-paid="${p.id}" data-val="${paidMap[p.id] ? '0' : '1'}">${paidMap[p.id] ? 'Paid ✓' : 'Mark paid'}</button></div>`).join('');
+
+  html += `<h2>Odds & Scores</h2>
+    <p class="small muted">${u ? `Last API call ${esc(new Date(u.called_at).toLocaleString('en-US', { timeZone: TZ }))} · ${u.credits_remaining ?? '?'} credits left this month` : 'No API calls yet.'}</p>
+    <div style="display:flex;gap:10px">
+      <button class="btn ghost" data-sync="odds">Refresh odds</button>
+      <button class="btn ghost" data-sync="scores">Grade scores</button>
+    </div>
+    <p class="small muted">Both run automatically. Each manual refresh uses API credits (~9 for odds).</p>`;
+
+  html += `<h2>Stuck Games</h2>`;
+  html += stuck?.length ? stuck.map(g => `<div class="row"><span>${esc(g.away_team)} @ ${esc(g.home_team)}<br><span class="small muted">${esc(fmtTime(g.commence_time))}</span></span>
+      <button class="toggle" data-void="${esc(g.id)}">Void</button></div>`).join('')
+    : `<p class="small muted">Nothing stuck. Games that started 6+ hours ago without a final score show up here (postponements). Voiding refunds those legs.</p>`;
+  el.innerHTML = html;
+}
+
+$('v-admin').addEventListener('click', async (e) => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.approve) {
+    const { error } = await sb.rpc('admin_approve_player', { p_player: t.dataset.approve, p_approved: true });
+    if (error) return toast(error.message, true);
+    toast('Approved'); return renderAdmin();
+  }
+  if (t.dataset.paid) {
+    const { error } = await sb.rpc('admin_set_paid', { p_week: S.week.id, p_player: t.dataset.paid, p_paid: t.dataset.val === '1' });
+    if (error) return toast(error.message, true);
+    return renderAdmin();
+  }
+  if (t.dataset.void) {
+    if (!confirm('Void this game? All legs on it become pushes.')) return;
+    const { error } = await sb.rpc('admin_set_game_status', { p_game: t.dataset.void, p_status: 'cancelled' });
+    if (error) return toast(error.message, true);
+    toast('Game voided'); return renderAdmin();
+  }
+  if (t.dataset.sync) {
+    t.disabled = true; t.textContent = 'Working…';
+    try {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/sync?mode=${t.dataset.sync}`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${S.session.access_token}`, apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+        body: '{}',
+      });
+      const out = await res.json();
+      if (!res.ok) throw new Error(out.error || out.message || `HTTP ${res.status}`);
+      if (out.odds) toast('Odds updated: ' + Object.entries(out.odds).map(([k, v]) => `${k} ${v}`).join(', '));
+      else toast(`Scores checked · ${out.betsSettled ?? 0} bets settled`);
+      S.games = [];
+    } catch (err) { toast(String(err.message || err), true); }
+    renderAdmin();
+  }
+});
+
+/* ---------- go ---------- */
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.me) { refreshBank(); if (S.tab !== 'slip') go(S.tab); } });
+boot();
+</script>
+</body>
+</html>
