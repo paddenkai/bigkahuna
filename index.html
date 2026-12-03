@@ -53,7 +53,7 @@
   .name-btn { background: none; border: none; color: var(--muted); font-size: 12px; padding: 0; text-decoration: underline dotted; }
 
   main { max-width: 720px; margin: 0 auto; padding: 14px 16px; }
-  h2 { font-family: 'Lilita One'; font-weight: 400; font-size: 22px; margin: 18px 0 10px; color: var(--sand); }
+  h2 { font-family: 'Lilita One'; font-weight: 400; font-size: 22px; margin: 18px 0 10px; color: var(--sunset); }
   h2:first-child { margin-top: 4px; }
   .muted { color: var(--muted); }
   .small { font-size: 13px; }
@@ -64,7 +64,7 @@
   .chip.on { background: var(--sunset); border-color: var(--sunset); color: #120a21; }
 
   /* Game cards */
-  .day { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin: 18px 2px 8px; }
+  .day { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--sunset2); margin: 18px 2px 8px; }
   .game { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin-bottom: 10px; }
   .ghead { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
   .sport-tag { color: var(--sunset); font-weight: 600; letter-spacing: 1px; }
@@ -81,10 +81,12 @@
   .ln:disabled { opacity: .3; cursor: default; }
 
   /* Bet cards */
-  .bet { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin-bottom: 10px; }
+  .bet { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--sunset); border-radius: var(--radius); padding: 12px; margin-bottom: 10px; }
+  .bet .leg > .muted { color: var(--sunset2); font-weight: 600; }
+  .bet .btn.ghost { color: var(--sunset); border-color: rgba(47,210,122,.45); background: rgba(47,210,122,.08); }
   .bet-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
   .badge { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 3px 8px; border-radius: 6px; }
-  .b-pending { background: #33234f; color: var(--muted); }
+  .b-pending { background: rgba(47,210,122,.14); color: var(--sunset2); }
   .b-won { background: rgba(61,220,132,.15); color: var(--win); }
   .b-lost { background: rgba(255,93,108,.15); color: var(--loss); }
   .b-push, .b-void { background: rgba(201,178,107,.15); color: var(--push); }
@@ -92,7 +94,7 @@
   .leg:first-of-type { border-top: none; }
   .leg .sel { font-weight: 600; }
   .leg .gm { font-size: 12px; color: var(--muted); }
-  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; background: var(--line); vertical-align: middle; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; background: transparent; box-shadow: inset 0 0 0 2px var(--sunset); vertical-align: middle; }
   .dot.won { background: var(--win); } .dot.lost { background: var(--loss); } .dot.push, .dot.void { background: var(--push); }
   .bet-foot { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; color: var(--muted); }
   .bet-foot strong { color: var(--text); }
@@ -123,11 +125,14 @@
   .table td.rank { width: 28px; font-family: 'Lilita One'; color: var(--muted); }
   .table tr.me td { background: rgba(47,210,122,.10); }
   .pos { color: var(--win); } .neg { color: var(--loss); }
+  .pot b.pos, .bet-foot strong.pos { color: var(--win); } .pot b.neg, .bet-foot strong.neg { color: var(--loss); }
+  .dot.won, .dot.lost, .dot.push, .dot.void { box-shadow: none; }
   .q { font-size: 10px; padding: 2px 6px; border-radius: 5px; background: rgba(180,140,255,.18); color: var(--reef); font-weight: 700; margin-left: 4px; }
   .paid { font-size: 10px; color: var(--sunset2); margin-left: 4px; }
   .pot { display: flex; gap: 10px; margin-bottom: 12px; }
   .pot div { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
-  .pot b { display: block; font-family: 'Lilita One'; font-size: 24px; color: var(--sand); font-weight: 400; }
+  .pot b { display: block; font-family: 'Lilita One'; font-size: 24px; color: var(--sunset); font-weight: 400; }
+  .pot div { border-top: 3px solid var(--sunset); }
   .pot span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
 
   /* Admin rows */
@@ -555,7 +560,7 @@ function betCard(b, { showName = false, canCancel = false } = {}) {
       <div class="gm">${esc(l.games ? `${l.games.away_team} @ ${l.games.home_team}` : '')}${l.games?.status === 'final' ? ` · ${l.games.away_score}-${l.games.home_score}` : ''}</div></div>
       <div class="muted small">${fmtOdds(l.price)}</div></div>`).join('');
   const type = b.bet_legs?.length > 1 ? `${b.bet_legs.length}-leg parlay` : 'Straight';
-  const result = b.status === 'pending' ? `To win <strong>${money(b.potential_payout - b.stake)}</strong>`
+  const result = b.status === 'pending' ? `To win <strong class="pos">${money(b.potential_payout - b.stake)}</strong>`
     : b.status === 'won' ? `Won <strong class="pos">+${money(b.payout - b.stake)}</strong>`
     : b.status === 'lost' ? `Lost <strong class="neg">−${money(b.stake)}</strong>`
     : `Refunded <strong>${money(b.stake)}</strong>`;
