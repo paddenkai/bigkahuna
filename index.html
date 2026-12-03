@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Big Kahuna</title>
-<meta name="theme-color" content="#0b1d2e">
+<meta name="theme-color" content="#1a0f2e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Big Kahuna">
@@ -13,18 +13,18 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root {
-    --ocean: #0b1d2e;
-    --deep: #071422;
-    --card: #11283d;
-    --card2: #16324b;
-    --line: #22445f;
-    --sand: #f4e4c1;
-    --text: #eaf2f7;
-    --muted: #8fa9bd;
-    --sunset: #ff7a3d;
-    --sunset2: #ffb347;
-    --reef: #2ec4b6;
-    --win: #3ddc84;
+    --ocean: #1a0f2e;
+    --deep: #120a21;
+    --card: #22163a;
+    --card2: #2c1d4a;
+    --line: #3d2a5f;
+    --sand: #e6dcff;
+    --text: #f1ecfb;
+    --muted: #a596c4;
+    --sunset: #2fd27a;
+    --sunset2: #a6ec6a;
+    --reef: #b48cff;
+    --win: #5ef2a0;
     --loss: #ff5d6c;
     --push: #c9b26b;
     --radius: 14px;
@@ -39,7 +39,7 @@
   /* Header */
   header {
     position: sticky; top: 0; z-index: 20;
-    background: linear-gradient(180deg, var(--ocean) 70%, rgba(11,29,46,.92));
+    background: linear-gradient(180deg, var(--ocean) 70%, rgba(26,15,46,.92));
     padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
     border-bottom: 1px solid var(--line);
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -61,7 +61,7 @@
   /* Chips */
   .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; scrollbar-width: none; }
   .chip { flex: 0 0 auto; border: 1px solid var(--line); background: var(--card); color: var(--text); padding: 7px 14px; border-radius: 999px; font-size: 14px; font-weight: 500; }
-  .chip.on { background: var(--sunset); border-color: var(--sunset); color: #1a0d05; }
+  .chip.on { background: var(--sunset); border-color: var(--sunset); color: #120a21; }
 
   /* Game cards */
   .day { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin: 18px 2px 8px; }
@@ -76,15 +76,15 @@
     display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13px; line-height: 1.2; }
   .ln b { font-weight: 600; font-size: 13px; }
   .ln span { font-size: 12px; color: var(--sunset2); }
-  .ln.on { background: var(--sunset); color: #1a0d05; }
-  .ln.on span { color: #1a0d05; }
+  .ln.on { background: var(--sunset); color: #120a21; }
+  .ln.on span { color: #120a21; }
   .ln:disabled { opacity: .3; cursor: default; }
 
   /* Bet cards */
   .bet { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin-bottom: 10px; }
   .bet-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
   .badge { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 3px 8px; border-radius: 6px; }
-  .b-pending { background: #1f3d58; color: var(--muted); }
+  .b-pending { background: #33234f; color: var(--muted); }
   .b-won { background: rgba(61,220,132,.15); color: var(--win); }
   .b-lost { background: rgba(255,93,108,.15); color: var(--loss); }
   .b-push, .b-void { background: rgba(201,178,107,.15); color: var(--push); }
@@ -109,7 +109,7 @@
   .quick { background: var(--card2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 8px 10px; font-size: 13px; }
   .towin { font-size: 13px; color: var(--muted); margin-top: 6px; }
   .towin strong { color: var(--win); }
-  .btn { width: 100%; border: none; border-radius: 12px; padding: 15px; font-size: 16px; font-weight: 700; background: linear-gradient(90deg, var(--sunset2), var(--sunset)); color: #1a0d05; }
+  .btn { width: 100%; border: none; border-radius: 12px; padding: 15px; font-size: 16px; font-weight: 700; background: linear-gradient(90deg, var(--sunset2), var(--sunset)); color: #120a21; }
   .btn:disabled { opacity: .45; }
   .btn.ghost { background: var(--card2); color: var(--text); border: 1px solid var(--line); }
   .btn.sm { width: auto; padding: 8px 12px; font-size: 13px; border-radius: 9px; }
@@ -121,9 +121,9 @@
   .table td { padding: 11px 8px; text-align: right; border-top: 1px solid var(--line); font-size: 14px; }
   .table th:nth-child(-n+2), .table td:nth-child(-n+2) { text-align: left; }
   .table td.rank { width: 28px; font-family: 'Lilita One'; color: var(--muted); }
-  .table tr.me td { background: rgba(255,122,61,.08); }
+  .table tr.me td { background: rgba(47,210,122,.10); }
   .pos { color: var(--win); } .neg { color: var(--loss); }
-  .q { font-size: 10px; padding: 2px 6px; border-radius: 5px; background: rgba(46,196,182,.15); color: var(--reef); font-weight: 700; margin-left: 4px; }
+  .q { font-size: 10px; padding: 2px 6px; border-radius: 5px; background: rgba(180,140,255,.18); color: var(--reef); font-weight: 700; margin-left: 4px; }
   .paid { font-size: 10px; color: var(--sunset2); margin-left: 4px; }
   .pot { display: flex; gap: 10px; margin-bottom: 12px; }
   .pot div { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
@@ -141,7 +141,7 @@
   nav button { flex: 1; background: none; border: none; color: var(--muted); padding: 8px 2px; font-size: 11px; font-weight: 600; letter-spacing: .3px; display: flex; flex-direction: column; align-items: center; gap: 3px; position: relative; }
   nav button svg { width: 22px; height: 22px; }
   nav button.on { color: var(--sunset); }
-  .count { position: absolute; top: 2px; right: calc(50% - 22px); background: var(--sunset); color: #1a0d05; font-size: 10px; font-weight: 700; border-radius: 999px; min-width: 17px; height: 17px; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+  .count { position: absolute; top: 2px; right: calc(50% - 22px); background: var(--sunset); color: #120a21; font-size: 10px; font-weight: 700; border-radius: 999px; min-width: 17px; height: 17px; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
 
   /* Auth */
   .auth { max-width: 380px; margin: 12vh auto 0; padding: 0 20px; text-align: center; }
@@ -170,7 +170,7 @@
 <!-- AUTH -->
 <section id="authView" class="auth hidden">
   <div class="logo">BIG KAHUNA</div>
-  <p>Fake money. Real bragging rights.<br>Locals only.</p>
+  <p>Locals Only</p>
   <div id="authForm">
     <input id="authName" placeholder="Your name (first time only)" autocomplete="name">
     <input id="authEmail" type="email" placeholder="Email" autocomplete="email">
@@ -643,7 +643,7 @@ async function renderLeague() {
 
   html += `<h2>House Rules</h2><ul class="rules">
     <li>Weeks run Monday–Sunday. Everyone starts with ${money(S.week.starting_bankroll)} bucks; it resets every Monday.</li>
-    <li>Buy-in is $${money(S.week.buy_in)} a week, paid to Kai.</li>
+    <li>Buy-in is $${money(S.week.buy_in)} a week</li>
     <li>Bet as much as you want on anything on the board: spreads, totals, moneylines, parlays.</li>
     <li>To qualify: ${S.week.min_bets}+ bets and ${money(S.week.min_wagered)}+ wagered.</li>
     <li>Most profit among qualified players takes the pot. Tiebreak: better ROI.</li>
